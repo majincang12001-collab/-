@@ -3,7 +3,7 @@
 import os, sys, json, time, pathlib, urllib.request, urllib.error, socket, platform, threading, io, zipfile, hashlib
 
 BASE = "https://1.15.66.163"
-NODE_ID = "scnet-bw-2126714249006329858"
+NODE_ID = os.environ.get("SCNET_NODE_ID", "scnet-bw-worker")
 CFG = pathlib.Path.home()/".config"/"manga-console"
 KEY_FILE = CFG/"scnet-bw-worker.key"
 
@@ -20,7 +20,7 @@ def request(path, method="GET", key=None, token=None, payload=None, timeout=20, 
 
 def get_hardware():
     info={"node_id":NODE_ID,"hostname":socket.gethostname(),"partition":"华中一区A区",
-          "job_id":os.environ.get("SCNET_JOB_ID","2126714249006329858"),
+          "job_id":os.environ.get("SCNET_JOB_ID",""),
           "gpu_summary":"BW GPU / HIP runtime","python":platform.python_version(),
           "torch":"unknown","dtk_detected":False}
     try:
