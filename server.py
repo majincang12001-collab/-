@@ -514,7 +514,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if job.get("status")=="running" and lease and lease<now:
                     job["status"]="queued"; job["lease_recovered_at"]=datetime.datetime.now(datetime.timezone.utc).isoformat()
                 if job.get("status")=="queued":
-                    job.update(status="running",worker_id="scnet-bw-2126714249006329858",
+                    job.update(status="running",worker_id="scnet-bw-worker",
                                claimed_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                                lease_expires_at=now+900,attempts=int(job.get("attempts",0))+1)
                     jf.write_text(json.dumps(job,ensure_ascii=False,indent=2),"utf-8")
@@ -749,7 +749,7 @@ class Handler(SimpleHTTPRequestHandler):
                 for name,obj in artifacts.items():
                     target=out/(name+".json"); tmp=target.with_suffix(".tmp")
                     tmp.write_text(json.dumps(obj,ensure_ascii=False,indent=2),"utf-8"); tmp.replace(target)
-  qc=artifacts["qc_report"]
+               qc=artifacts["qc_report"]
                 return self.send_json({"ok":True,"project_id":project_id,"qc_status":qc["status"],
                     "summary":qc["summary"],"shots":qc["shots"],"automatic_pass_count":qc.get("automatic_pass_count",0),
                     "critical_sample_count":qc.get("critical_sample_count",0),"notice":qc.get("notice",""),
@@ -880,7 +880,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if not any(j.get("status")=="completed" for j in existing):
                     test_id=uuid.uuid4().hex[:16]
                     test_job={"job_id":test_id,"task_type":"scnet_roundtrip_test","assigned_worker":"scnet-bw-worker",
-                              "worker_id":"scnet-bw-2126714249006329858","status":"queued",
+                              "worker_id":"scnet-bw-worker","status":"queued",
                               "created_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),
                               "prompt":"A cinematic night scene of a withered persimmon tree under a dark cloudy sky, detailed Chinese donghua illustration."}
                     (GPU_JOBS/(test_id+".json")).write_text(json.dumps(test_job,ensure_ascii=False,indent=2),"utf-8")
@@ -938,7 +938,7 @@ class Handler(SimpleHTTPRequestHandler):
                 job.update(status="completed",completed_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                            result_dir=str(dest.relative_to(ROOT)),artifact={"file":str(target.relative_to(ROOT)),"sha256":digest,"width":512,"height":512,"bytes":len(image_bytes)})
                 jf.write_text(json.dumps(job,ensure_ascii=False,indent=2),"utf-8")
-                node_file=SCNET_NODES/"scnet-bw-2126714249006329858.json"
+                node_file=SCNET_NODES/"scnet-bw-worker.json"
                 if node_file.exists():
                     node=json.loads(node_file.read_text("utf-8")); node["last_task_completed"]=job["completed_at"]
                     node_file.write_text(json.dumps(node,ensure_ascii=False,indent=2),"utf-8")
@@ -965,6 +965,8 @@ class Handler(SimpleHTTPRequestHandler):
                 obj=json.loads(self.rfile.read(n) or b"{}")
                 node_id=str(obj.get("node_id") or "")
                 if not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}",node_id): return self.send_json({"error":"invalid node_id"},400)
+                # Keep the public worker identity stable; do not expose provider instance IDs.
+                if node_id.startswith("scnet-bw-"): node_id="scnet-bw-worker"
                 def safe_text(key, limit=500):
                     value=obj.get(key,"")
                     return str(value)[:limit] if isinstance(value,(str,int,float,bool)) else ""
@@ -1545,7 +1547,7 @@ class Handler(SimpleHTTPRequestHandler):
                         anchors.append("本镜头只允许出现已指定角色："+names_text+"；不得复制人物、不得新增无关人物、不得串用其他角色的脸和服装")
                     for character in matches:
                         cname=str(character.get("name") or "").strip()
-        role=str(character.get("role") or "")
+                        role=str(character.get("role") or "")
                         entity_type=str(character.get("entity_type") or "")
                         if not entity_type:
                             entity_type="animal" if any(t in (cname+role) for t in ("乌鸦","动物","兽","鸟")) else ("memorial_only" if ("墓碑" in str(character.get("visual_lock") or "") or "不生成实体" in str(character.get("visual_lock") or "") or "不生成实体" in str(character.get("negative_constraints") or "")) else "human")
@@ -1657,7 +1659,7 @@ class Handler(SimpleHTTPRequestHandler):
                 status=str(obj.get("status",""))
                 if status not in ("approved","rejected","needs_revision","pending"): return self.send_json({"error":"复核状态无效"},400)
                 if not any(x["id"]==project_id for x in load_projects()): return self.send_json({"error":"项目不存在"},404)
-    dest=production_file(project_id,episode_id)
+                dest=production_file(project_id,episode_id)
                 if not dest.is_file(): return self.send_json({"error":"请先保存该集制作资料"},404)
                 data=json.loads(dest.read_text("utf-8")); shots=data.get("storyboard",[])
                 target=next((x for i,x in enumerate(shots) if int(x.get("id",i+1))==shot_id),None)
