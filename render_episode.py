@@ -112,4 +112,3 @@ if __name__=='__main__':
             state.write_text(json.dumps({'job_id':a.job_id,'status':'failed','progress':0,'message':str(e)},ensure_ascii=False),'utf-8')
         except Exception: pass
         raise
-[exit status 0]
