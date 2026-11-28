@@ -20,6 +20,7 @@
 - Removed the old top-level usage navigation and its dead click branch.
 - Admin settings now require an active login and refresh their panels when opened.
 - Added local virtual-environment and backup artifacts to `.gitignore`.
+- Removed the provider-specific SCNet instance ID from public worker source and normalized the node to a stable worker identity.
 - Isolated every mutable server data path in the integration-test fixture. The previous fixture changed only some globals and could create test workspaces under the live `data/project_workspaces`; the test now uses a fully temporary tree.
 - Fixed the integration-test authentication fixture so it initializes the same allow-list used by the live request guard; added authenticated/unauthenticated usage API assertions.
 
