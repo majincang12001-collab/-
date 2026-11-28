@@ -27,7 +27,21 @@ class ApiIntegrationTests(unittest.TestCase):
         server.PROJECTS = server.DATA / 'projects.json'
         server.PRODUCTION = server.DATA / 'production'
         server.RENDERS = server.DATA / 'renders'
-        for d in (server.DATA, server.UPLOADS, server.PRODUCTION, server.RENDERS):
+        server.WORKSPACES = root / 'workspaces'
+        server.GPU_JOBS = server.DATA / 'gpu_jobs'
+        server.SCNET_NODES = server.DATA / 'scnet_nodes'
+        server.SCNET_RESULTS = server.DATA / 'scnet_results'
+        server.TTS_JOBS = server.DATA / 'tts_jobs'
+        server.USAGE_FILE = server.DATA / 'usage' / 'ledger.json'
+        server.PROVIDER_SECRET_FILE = root / 'secrets' / 'provider-keys.json'
+        server.SECRET_DIR = root / 'secrets'
+        server.SCNET_WORKER_HASH_FILE = root / 'secrets' / 'scnet-worker-access.sha256'
+        server.SCNET_ENROLLMENT_FILE = root / 'secrets' / 'scnet-enrollment.json'
+        server.PREVIEW_TOKEN_FILE = root / 'secrets' / 'preview_tokens.json'
+        for d in (server.DATA, server.UPLOADS, server.PRODUCTION, server.RENDERS,
+                  server.WORKSPACES, server.GPU_JOBS, server.SCNET_NODES,
+                  server.SCNET_RESULTS, server.TTS_JOBS, server.USAGE_FILE.parent,
+                  server.SECRET_DIR):
             d.mkdir(parents=True, exist_ok=True)
         server.PROJECTS.write_text('[]', encoding='utf-8')
         (root / 'index.html').write_text('<h1>test shell</h1>', encoding='utf-8')
