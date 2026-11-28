@@ -23,3 +23,10 @@ __pycache__/
 .cache/
 models/
 outputs/
+.venv/
+venv/
+backups/
+*.bak
+*.bak-*
+*.tmp
+*.incoming*
