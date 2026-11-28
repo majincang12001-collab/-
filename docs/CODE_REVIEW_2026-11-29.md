@@ -9,7 +9,7 @@
 ## Verification
 - Python AST parsing and bytecode compilation: passed for the server, render runner, SCNet worker, adapters, and SCNet preflight.
 - Front-end inline JavaScript: `node --check` passed.
-- Unit/integration suite: 8 tests passed with `python3 -m unittest discover -s tests -v`.
+- Unit/integration suite: 8 tests passed with `python3 -m unittest discover -s tests -v`, including a second pass after isolating test storage.
 - Private API guard: unauthenticated `GET /api/usage` returns HTTP 401; authenticated request returns HTTP 200.
 - Public shell check: server source and `data/access.key` are not served as static files (HTTP 404).
 - `git diff --check`: passed.
@@ -20,6 +20,7 @@
 - Removed the old top-level usage navigation and its dead click branch.
 - Admin settings now require an active login and refresh their panels when opened.
 - Added local virtual-environment and backup artifacts to `.gitignore`.
+- Isolated every mutable server data path in the integration-test fixture. The previous fixture changed only some globals and could create test workspaces under the live `data/project_workspaces`; the test now uses a fully temporary tree.
 - Fixed the integration-test authentication fixture so it initializes the same allow-list used by the live request guard; added authenticated/unauthenticated usage API assertions.
 
 ## Known limitations — not marked as complete
