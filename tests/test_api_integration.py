@@ -32,6 +32,7 @@ class ApiIntegrationTests(unittest.TestCase):
         server.PROJECTS.write_text('[]', encoding='utf-8')
         (root / 'index.html').write_text('<h1>test shell</h1>', encoding='utf-8')
         server.ACCESS_KEY = 'test-only-key'
+        server.VALID_ACCESS_KEYS = {'test-only-key'}
         cls.httpd = ThreadingHTTPServer(('127.0.0.1', 0), server.Handler)
         cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
         cls.thread.start()
@@ -68,6 +69,8 @@ class ApiIntegrationTests(unittest.TestCase):
     def test_auth_required_for_private_api(self):
         self.assertEqual(self.call('/api/projects', key=False)[0], 401)
         self.assertEqual(self.call('/api/production?project_id=missing', key=False)[0], 401)
+        self.assertEqual(self.call('/api/usage', key=False)[0], 401)
+        self.assertEqual(self.call('/api/usage', key=True)[0], 200)
 
     def test_project_production_upload_download_roundtrip(self):
         status, body, _ = self.call(
